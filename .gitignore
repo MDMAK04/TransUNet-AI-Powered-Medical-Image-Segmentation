@@ -1,0 +1,35 @@
+# Model weights and checkpoints
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.npz
+
+# Medical images and datasets
+*.h5
+*.hdf5
+*.nii
+*.nii.gz
+*.dcm
+*.nrrd
+/data/
+/datasets/
+/weights/
+/checkpoints/
+**/predictions/
+*.zip
+
+# Python and notebooks
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Secrets and local files
+.env
+.env.*
+kaggle.json
+.vscode/
+.DS_Store
+Thumbs.db
