@@ -1,36 +1,6 @@
 # Export of notebook code for Kaggle; install dependencies before running.
 from IPython.display import display
 
-
-# %% [markdown]
-# # TransUNet: Evaluation on Synapse
-# 
-# Evaluation du modèle TransUNet entraîné pendant 150 epochs
-# sur le dataset Synapse.
-# 
-# ## Objectives
-# 
-# - Charger les poids obtenus pendant le Full Fine-tuning.
-# - Réaliser l'inférence sur les 12 volumes de test.
-# - Calculer le Dice Score et le HD95.
-# - Visualiser les segmentations prédites.
-# - Comparer nos résultats avec ceux de Chen et al. (2021).
-# 
-# ## References
-# 
-# - Paper: https://arxiv.org/abs/2102.04306v1
-# - Official code: https://github.com/Beckschen/TransUNet
-
-# %% [markdown]
-# ## 1. Environment Setup
-# 
-# Installation des dépendances et préparation du GPU
-# pour l'évaluation de TransUNet.
-
-# %%
-# %pip install -q ml-collections medpy SimpleITK
-
-# %%
 import sys
 import copy
 import json
@@ -55,7 +25,6 @@ print("PyTorch :", torch.__version__)
 print("GPU :", torch.cuda.get_device_name(0))
 print("Device :", DEVICE)
 
-# %% [markdown]
 # ## 2. Dataset and Trained Model Paths
 # 
 # Localisation du dataset Synapse, du code source officiel
@@ -99,7 +68,6 @@ print("Model size :",
       round(MODEL_PATH.stat().st_size / 1024**2, 2),
       "MiB")
 
-# %% [markdown]
 # ## 3. Experimental Configuration
 # 
 # Récupération de la configuration sauvegardée pendant
@@ -122,7 +90,6 @@ print("Patch size :", PATCH_SIZE)
 print("Number of classes :", NUM_CLASSES)
 print("Skip-connections :", N_SKIP)
 
-# %% [markdown]
 # ## 4. Load Trained TransUNet
 # 
 # Reconstruction de l'architecture officielle TransUNet
@@ -181,7 +148,6 @@ print("Total parameters :",
 
 print("Training mode :", model.training)
 
-# %% [markdown]
 # ## 5. Test Dataset and DataLoader
 # 
 # Chargement des 12 volumes CT de test en utilisant
@@ -215,7 +181,6 @@ for case in test_dataset.sample_list:
 
 assert len(test_dataset) == 12
 
-# %% [markdown]
 # ## 6. Test Volume Inspection
 # 
 # Inspection des dimensions d'un volume médical avant
@@ -235,7 +200,6 @@ print("Number of slices :", volume.shape[0])
 
 print("Classes :", np.unique(label))
 
-# %% [markdown]
 # ## 7. Evaluation Metrics
 # 
 # Evaluation quantitative des segmentations avec :
@@ -251,7 +215,6 @@ print("Classes :", np.unique(label))
 # %%
 from utils import test_single_volume
 
-# %% [markdown]
 # ## 8. TransUNet Evaluation
 # 
 # Inférence sur les 12 volumes indépendants de test
@@ -348,7 +311,6 @@ evaluation_seconds = (
 print("\nEvaluation completed!")
 print("Total time :", evaluation_seconds / 60, "min")
 
-# %% [markdown]
 # ## 9. Quantitative Results
 # 
 # Calcul des performances moyennes sur les 12 volumes
@@ -400,7 +362,6 @@ print("Empty-mask cases :", len(empty_cases))
 
 display(empty_cases)
 
-# %% [markdown]
 # ## 10. Comparison with the Original Paper
 # 
 # Comparaison des performances de notre reproduction
@@ -465,7 +426,6 @@ plt.savefig(
 
 plt.show()
 
-# %% [markdown]
 # ## 11. Qualitative Evaluation
 # 
 # Visualisation des images CT, des masques Ground Truth,
@@ -566,7 +526,6 @@ def show_prediction(case_name, slice_index=None):
 # %%
 show_prediction("case0002")
 
-# %% [markdown]
 # ## 12. Save Evaluation Results
 # 
 # Sauvegarde des résultats quantitatifs, des comparaisons
@@ -595,7 +554,6 @@ with open(OUTPUT / "evaluation_summary.json", "w") as f:
 
 print(json.dumps(summary, indent=4))
 
-# %% [markdown]
 # ## 13. Corrected Evaluation — Empty Mask Handling
 # 
 # Le code officiel de TransUNet attribue un Dice de 1
@@ -658,7 +616,6 @@ corrected_df.to_csv(
 # %%
 show_prediction("case0002")
 
-# %% [markdown]
 # ## 14. Qualitative Analysis of Different Test Cases
 # 
 # Comparaison visuelle des segmentations sur des patients
@@ -683,7 +640,6 @@ show_prediction("case0038")
 # Empty-mask anomaly
 show_prediction("case0035")
 
-# %% [markdown]
 # ## 15. Final Evaluation Summary
 
 # %%
@@ -699,7 +655,6 @@ with open(OUTPUT / "evaluation_summary.json", "w") as f:
     json.dump(summary, f, indent=4)
 print(json.dumps(summary, indent=4))
 
-# %% [markdown]
 # ## 16. Evaluation Output Verification
 
 # %%
