@@ -1,0 +1,6 @@
+# Install PyTorch separately for CPU or CUDA as appropriate.
+gradio>=6.5,<7
+numpy>=1.26,<3
+scipy>=1.11,<2
+h5py>=3.10,<4
+ml-collections>=0.1.1,<2
