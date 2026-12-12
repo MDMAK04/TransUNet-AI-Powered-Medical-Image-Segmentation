@@ -32,7 +32,6 @@ print("CUDA :", torch.version.cuda)
 for i in range(NUM_GPUS):
     print(f"GPU {i} :", torch.cuda.get_device_name(i))
 
-# %% [markdown]
 # ## 2. Dataset and Project Paths
 # 
 # Configuration des chemins du dataset Synapse, du code
@@ -84,7 +83,6 @@ print("Test volumes :", len(list(TEST.glob("*.h5"))))
 print("Pretrained weights :", WEIGHTS.exists())
 print("Output directory :", OUTPUT)
 
-# %% [markdown]
 # ## 3. Import Official TransUNet Components
 # 
 # Réutilisation de l'implémentation officielle de TransUNet.
@@ -107,7 +105,6 @@ from utils import DiceLoss
 
 print("Official TransUNet components imported!")
 
-# %% [markdown]
 # ## 4. Experimental Configuration
 # 
 # Configuration de TransUNet-Base en suivant les paramètres
@@ -167,7 +164,6 @@ print("Learning rate :", BASE_LR)
 print("Epochs :", EPOCHS)
 print("DataLoader workers :", NUM_WORKERS)
 
-# %% [markdown]
 # ## 5. Dataset and DataLoader
 # 
 # Préparation des 2211 coupes d'entraînement du dataset
@@ -208,7 +204,6 @@ print("Batch size :", BATCH_SIZE)
 print("Iterations per epoch :", ITERATIONS_PER_EPOCH)
 print("Total iterations :", TOTAL_ITERATIONS)
 
-# %% [markdown]
 # ## 6. TransUNet Model Initialization
 # 
 # Construction de l'architecture officielle R50-ViT-B_16.
@@ -265,7 +260,6 @@ print("Total parameters :", f"{total_params:,}")
 print("Trainable parameters :", f"{trainable_params:,}")
 print("ImageNet weights loaded successfully!")
 
-# %% [markdown]
 # ## 7. Training Setup
 # 
 # Distribution de TransUNet sur deux GPU Tesla T4.
@@ -320,7 +314,6 @@ print("Optimizer : SGD")
 print("Loss : Cross-Entropy + Dice")
 print("Mixed Precision :", USE_AMP)
 
-# %% [markdown]
 # ## 8. Checkpoint and Resume Training
 # 
 # Sauvegarde de l'état complet de l'entraînement après
@@ -444,7 +437,6 @@ def save_checkpoint(epoch):
 
     print(f"Checkpoint saved — Epoch {epoch + 1}")
 
-# %% [markdown]
 # ## 9. TransUNet Training
 # 
 # Entraînement End-to-End de TransUNet sur Synapse.
@@ -617,7 +609,6 @@ if completed_epochs == EPOCHS:
 else:
     print("Training paused. Checkpoint available.")
 
-# %% [markdown]
 # ## 10. Training Curves
 # 
 # Visualisation de l'évolution de la fonction de perte
@@ -695,7 +686,6 @@ if not history_df.empty:
 
     plt.show()
 
-# %% [markdown]
 # ## 11. Save Final TransUNet Model
 # 
 # Sauvegarde des poids finaux de TransUNet après
@@ -730,7 +720,6 @@ else:
     print("Completed epochs :", completed_epochs)
     print("Resume using :", CHECKPOINT)
 
-# %% [markdown]
 # ## 12. Final Results Verification
 
 # %%
