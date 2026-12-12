@@ -1,13 +1,14 @@
-# TransUNet — Multi-Organ Medical Image Segmentation
+# TransUNet — AI-Powered Medical Image Segmentation
 
-Academic reproduction of **TransUNet (Chen et al., 2021)** on the Synapse abdominal CT segmentation benchmark, with a working local Gradio interface for interactive inference.
+**An end-to-end deep learning project for multi-organ segmentation of abdominal CT scans**, combining a hybrid CNN–Vision Transformer model, multi-GPU training, quantitative 3D evaluation, and an interactive Gradio application for local inference.
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-Deep%20Learning-EE4C2C?logo=pytorch&logoColor=white)
 ![Gradio](https://img.shields.io/badge/Gradio-Interactive%20Demo-F97316)
 ![Kaggle](https://img.shields.io/badge/Kaggle-Training-20BEFF?logo=kaggle&logoColor=white)
+![CUDA](https://img.shields.io/badge/CUDA-Multi--GPU-76B900?logo=nvidia&logoColor=white)
 
-[Interactive demo](#interactive-demo) · [Experimental results](#experimental-results) · [Installation](#run-the-demo-locally) · [Reproduction](#reproduce-on-kaggle)
+[Interactive demo](#interactive-demo) · [Architecture](#architecture-and-workflow) · [Experimental results](#experimental-results) · [Installation](#run-the-demo-locally) · [Training & evaluation](#training-and-evaluation-on-kaggle)
 
 | Training | Test set | Mean Dice (official code) | Mean HD95 |
 |:---:|:---:|:---:|:---:|
@@ -15,9 +16,20 @@ Academic reproduction of **TransUNet (Chen et al., 2021)** on the Synapse abdomi
 
 ## Overview
 
-TransUNet combines local convolutional features with global context learned by a Vision Transformer. This project reproduces the official hybrid **R50-ViT-B/16** architecture and evaluates it on eight abdominal organs. The encoder is initialized from Google's ImageNet-21k pretrained hybrid weights; the entire segmentation network is then fine-tuned on Synapse. No Synapse-trained checkpoint is used for initialization.
+Automated medical image segmentation assigns an anatomical class to each pixel in a CT scan. This project implements a complete machine learning pipeline for segmenting eight abdominal organs using the **TransUNet R50-ViT-B/16** architecture introduced by Chen et al. (2021).
 
-The project covers training, checkpoint recovery, independent volume-level evaluation, a critical analysis of empty-mask metrics, and a local interactive application. It is intended for research and education only, not clinical diagnosis.
+The hybrid encoder combines ResNetV2 convolutional features with the global context of a Vision Transformer. Starting from Google's ImageNet-21k pretrained hybrid encoder, the entire segmentation network is fine-tuned on Synapse, including a newly initialized decoder and segmentation head. No Synapse-trained checkpoint is used for initialization.
+
+## Key features
+
+- **Computer vision:** multi-class semantic segmentation of eight abdominal organs using a hybrid CNN–Transformer architecture.
+- **Transfer learning:** full fine-tuning of 105.28 million trainable parameters on preprocessed CT slices.
+- **GPU training:** two Tesla T4 GPUs, automatic mixed precision, polynomial learning rate decay and checkpoint recovery.
+- **Model evaluation:** slice-wise inference, 3D mask reconstruction, Dice and HD95 metrics on 12 independent test volumes, and per-organ error analysis.
+- **Interactive application:** live CPU/GPU inference, patient and slice selection, segmentation overlays and per-organ Dice scores with Gradio.
+- **ML engineering:** organized training and evaluation notebooks, Python scripts, saved experimental artifacts and documented model setup.
+
+This project is intended for research and education, not clinical diagnosis.
 
 ## Interactive demo
 
@@ -48,7 +60,7 @@ The Gradio application loads our trained model and runs a new forward pass on th
 | Stomach Dice | 85.45% |
 | Inference pipeline time | 0.60 s (CPU) |
 
-The example intentionally reports an imperfect result: the spleen is missed, while the aorta is segmented well. Both-empty organ masks are excluded from the slice mean; one-empty masks score zero. The **48.01% slice Dice is not the 3D benchmark Dice of 77.10%**. The observed CPU time includes preprocessing and postprocessing and is not a hardware benchmark or a guaranteed latency.
+This example illustrates a limitation of the trained model: the spleen is missed, while the aorta is segmented well. Both-empty organ masks are excluded from the slice mean; one-empty masks score zero. The **48.01% slice Dice is not the 3D benchmark Dice of 77.10%**. The observed CPU time includes preprocessing and postprocessing and is not a hardware benchmark or a guaranteed latency.
 
 ## Architecture and workflow
 
@@ -94,18 +106,18 @@ An out-of-memory kernel restart occurred after epoch 126. The saved checkpoint r
 
 ### Quantitative evaluation
 
-| Metric | Original paper | Our reproduction | Difference |
+| Metric | Published baseline | Trained model | Difference |
 |---|---:|---:|---:|
 | Mean Dice (%) ↑ | 77.48 | **77.10** | −0.38 pp |
-| Reported HD / reproduced HD95 ↓ | 31.69 | **35.20** | +3.51 |
+| Reported HD / project HD95 ↓ | 31.69 | **35.20** | +3.51 |
 
-Our Dice is close to the published baseline, but does not exceed it. The original paper reports HD; our code computes MedPy HD95 without explicit physical voxel spacing. The distance comparison is meaningful only if metric and spacing conventions match.
+The trained model achieves a mean Dice of **77.10%** on the 12 independent CT volumes under the official evaluation protocol, within 0.38 percentage points of the published TransUNet baseline. The published paper reports HD; the project computes MedPy HD95 without explicit physical voxel spacing. The distance comparison is meaningful only if metric and spacing conventions match.
 
 ![Quantitative comparison with the original paper](results/evaluation/comparison_with_paper.png)
 
 ### Critical analysis: empty masks
 
-The official metric implementation returns Dice 1 and HD95 0 when the reference is empty but the prediction is not. We observed one such false-positive pair among 96 patient–organ pairs (case0035, gallbladder). We report the unchanged official protocol for reproducibility and a separate corrected calculation:
+The official metric implementation returns Dice 1 and HD95 0 when the reference is empty but the prediction is not. We observed one such false-positive pair among 96 patient–organ pairs (case0035, gallbladder). The project reports both the unchanged official protocol for benchmark comparability and a separate corrected calculation:
 
 | Metric | Official implementation | Corrected evaluation |
 |---|---:|---:|
@@ -139,7 +151,12 @@ The model still struggles with small organs, class imbalance and difficult anato
 
 ## Run the demo locally
 
-### 1. Obtain the required assets
+### 1. Clone the repository and obtain the required assets
+
+```bash
+git clone https://github.com/MDMAK04/TransUNet-Medical-Image-Segmentation.git
+cd TransUNet-Medical-Image-Segmentation
+```
 
 The medical data and trained weights are deliberately kept out of Git. Obtain authorized access to the Kaggle resources below, then run [`demo/prepare_assets_kaggle.py`](demo/prepare_assets_kaggle.py) in a CPU Kaggle notebook with the original dataset/code and the saved training output attached. Download and extract the generated archive into the repository root. The default demo uses three test patients: case0001, case0003 and case0022.
 
@@ -201,7 +218,7 @@ TransUNet-Medical-Image-Segmentation/
 
 Local-only folders: `data/`, `weights/` and `.venv/`. The notebooks and exported training/evaluation scripts target Kaggle, while the Gradio application runs locally.
 
-## Reproduce on Kaggle
+## Training and evaluation on Kaggle
 
 1. Attach the authorized Synapse dataset and exact original code, including the ImageNet checkpoint `R50+ViT-B_16.npz` for training.
 2. Run the [training notebook](notebooks/02_TransUNet_Training.ipynb) using two GPUs. The checkpoint mechanism supports interrupted training.
@@ -219,7 +236,7 @@ Kaggle resources may require account access or owner permission. Paths in the no
 
 ### Reproducibility notes
 
-The original paper and this reproduction use the same main model configuration but differ in hardware, precision, software environment and available slice count. Exact bitwise reproducibility is not claimed. The training notebook in the initial repository package was reconstructed with the resume fix, not a final executed export; the original executed notebook and full-resolution plots are available from the saved Kaggle run. The evaluation notebook in that package includes actual recorded outputs plus appended final summary cells. Exported scripts were syntax-checked, not independently run end-to-end. The original exported CSV files are preferred over rounded tables when available.
+The training pipeline follows the main configuration of the published TransUNet baseline, with differences in hardware, precision, software environment and available slice count. Exact bitwise reproducibility is not claimed. The training notebook in the initial repository package was reconstructed with the resume fix, not a final executed export; the original executed notebook and full-resolution plots are available from the saved Kaggle run. The evaluation notebook in that package includes actual recorded outputs plus appended final summary cells. Exported scripts were syntax-checked, not independently run end-to-end. The original exported CSV files are preferred over rounded tables when available.
 
 ## References and credits
 
@@ -227,4 +244,4 @@ The original paper and this reproduction use the same main model configuration b
 - [Original TransUNet implementation](https://github.com/Beckschen/TransUNet).
 - [Google Research Vision Transformer](https://github.com/google-research/vision_transformer) — pretrained hybrid encoder.
 
-This repository is an academic reproduction with additional training recovery, metric analysis and an interactive Gradio demo. Credit for the original architecture and source code belongs to its authors; retain the upstream license in `src/`. Do not redistribute medical images, volumes, trained weights or screenshots without appropriate permission under the applicable data-use terms. This project is not intended for clinical diagnosis.
+This project builds on the official TransUNet architecture and source code. Project-specific work includes the Kaggle training and checkpoint recovery workflow, independent evaluation and empty-mask analysis, and the interactive Gradio inference application. Credit for the original architecture and source code belongs to the original authors; the upstream license is retained in [`src/LICENSE`](src/LICENSE). Do not redistribute medical images, volumes, trained weights or screenshots without appropriate permission under the applicable data-use terms. This project is not intended for clinical diagnosis.
