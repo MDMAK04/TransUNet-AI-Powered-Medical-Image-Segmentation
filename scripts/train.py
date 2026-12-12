@@ -1,48 +1,6 @@
 # Export of notebook code for Kaggle; install dependencies before running.
 from IPython.display import display
 
-
-# %% [markdown]
-# # TransUNet: Medical Image Segmentation on Synapse
-# 
-# Reproduction de l'architecture TransUNet proposée par
-# Chen et al. (2021).
-# 
-# ## Objective
-# 
-# Entraîner TransUNet sur le dataset Synapse en utilisant
-# le code source officiel et les poids pré-entraînés
-# du modèle hybride R50+ViT-B/16 sur ImageNet-21k.
-# 
-# ## Training Strategy
-# 
-# - Transfer Learning
-# - Full Fine-tuning
-# - Multi-GPU Training (2 Tesla T4)
-# - Automatic Mixed Precision (AMP)
-# - Checkpoint and Resume Training
-# 
-# ## References
-# 
-# - Paper: https://arxiv.org/abs/2102.04306v1
-# - Official code: https://github.com/Beckschen/TransUNet
-# - Pretrained backbone: Google Vision Transformer
-
-# %% [markdown]
-# > Repository reconstruction: based on the pre-training notebook shared before the final Kaggle run, with the DataParallel resume fix applied. The original training logs and final executed notebook should be downloaded from Kaggle for archival use.
-
-# %% [markdown]
-# ## 1. Environment Setup
-# 
-# Installation des dépendances nécessaires et importation
-# des bibliothèques utilisées pour entraîner TransUNet.
-# 
-# Nous utilisons PyTorch avec CUDA et deux GPU Tesla T4.
-
-# %%
-# %pip install -q ml-collections medpy SimpleITK tensorboardX
-
-# %%
 import os
 import sys
 import copy
