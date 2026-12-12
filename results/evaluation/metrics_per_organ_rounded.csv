@@ -1,0 +1,9 @@
+class_id,organ,dice_percent,hd95
+1,Aorta,86.6995,11.4236
+2,Gallbladder,61.4178,29.7476
+3,Left kidney,81.7232,63.8684
+4,Right kidney,76.6129,41.7436
+5,Liver,94.0247,38.9568
+6,Pancreas,54.0513,13.7986
+7,Spleen,86.3558,62.9424
+8,Stomach,75.9517,19.1427

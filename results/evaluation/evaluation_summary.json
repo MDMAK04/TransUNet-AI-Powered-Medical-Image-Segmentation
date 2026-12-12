@@ -1,0 +1,21 @@
+{
+  "model": "R50-ViT-B_16",
+  "dataset": "Synapse",
+  "training_epochs": 150,
+  "test_volumes": 12,
+  "number_of_organs": 8,
+  "mean_dice_percent": 77.10462306626404,
+  "mean_hd95": 35.20298047696136,
+  "paper_dice_percent": 77.48,
+  "paper_hd": 31.69,
+  "dice_difference": -0.37537693373596426,
+  "empty_mask_cases": 1,
+  "evaluation_time_seconds": 1503.30713384,
+  "gpu": "Tesla T4",
+  "corrected_mean_dice_percent": 76.06295639959737,
+  "hd95_non_empty_pairs": 35.57353816619253,
+  "valid_hd95_pairs": 95,
+  "false_positive_masks": 1,
+  "false_negative_masks": 0,
+  "both_empty_masks": 0
+}

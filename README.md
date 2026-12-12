@@ -36,6 +36,32 @@ The Dice difference is approximately -0.38 percentage points. The paper reports 
 
 The official implementation assigns Dice 1 and HD95 0 to a non-empty prediction with an empty reference mask. We observed one such pair among 96 patient–organ pairs. A separate evaluation correcting empty-mask handling yields a mean Dice of **76.06%** and an HD95 of **35.57** over the 95 non-empty pairs. The latter is not directly comparable with the official mean because the set of evaluated pairs differs. This is an evaluation correction, not a new trained model.
 
+## Training curves
+
+The following are cropped screenshots of the actual completed training run. Replace them with the original PNG files exported from Kaggle when available.
+
+![Training loss curves](results/training/training_loss_screenshot.png)
+
+![Learning rate schedule](results/training/learning_rate_screenshot.png)
+
+## Evaluation comparison
+
+![Comparison with the original paper](results/evaluation/comparison_with_paper.png)
+
+## Qualitative results
+
+The example below is an actual notebook output for case0022. The figure shows one slice; metrics refer to the full 3D volume. Only share medical images if permitted by the dataset terms.
+
+![Case0022 segmentation](results/figures/case0022_visualization.png)
+
+## File provenance
+
+- Training notebook: reconstruction from the earlier shared notebook, with the resume/DataParallel fix; not the final executed export. Training outputs were cleared to avoid implying a new execution.
+- Evaluation notebook: saved outputs from the shared evaluation notebook, with the last two summary/verification cells appended (not executed here).
+- Python scripts are exports of the notebook code, designed for Kaggle with dependencies installed. They have been syntax-checked, not run.
+- Evaluation chart and segmentation images were extracted directly from notebook outputs. The per-organ CSV contains the rounded displayed values. The summary is based on the recorded JSON and the verified single empty-mask correction.
+- The full training history CSV, exact per-patient/per-organ CSVs, original training plot PNGs and official source archive are not in this package. Retrieve them from the saved Kaggle outputs and the original authorized dataset. The notebooks already import the official code from Kaggle.
+
 ## Repository structure
 
 ```text
@@ -46,6 +72,9 @@ results/
   training/
   evaluation/
   figures/
+scripts/
+  train.py
+  evaluate.py
 ```
 
 ## Run on Kaggle
